@@ -55,7 +55,7 @@ function NoteEditor() {
                     return;
                 }
 
-                if (err.response?.status === 404) {
+                if (err.response?.status === 400 || err.response?.status === 404) {
                     setLoadError('Note not found');
                     return;
                 }
