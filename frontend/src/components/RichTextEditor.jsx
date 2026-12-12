@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useEditor, EditorContent } from '@tiptap/react';
+import { useEditor, useEditorState, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 
 function RichTextEditor({ initialContent = '', onChange, disabled = false }) {
@@ -7,10 +7,26 @@ function RichTextEditor({ initialContent = '', onChange, disabled = false }) {
         extensions: [StarterKit],
         content: initialContent,
         editable: !disabled,
+        editorProps: {
+            attributes: {
+                'aria-label': 'Note content',
+            },
+        },
         onUpdate: ({ editor }) => {
             onChange?.(editor.getHTML());
         },
     });
+
+    const activeState = useEditorState({
+        editor,
+        selector: ({ editor }) => ({
+            bold: editor?.isActive('bold') ?? false,
+            italic: editor?.isActive('italic') ?? false,
+            heading: editor?.isActive('heading', { level: 2 }) ?? false,
+            bulletList: editor?.isActive('bulletList') ?? false,
+        }),
+    });
+
 
     useEffect(() => {
         if (editor) {
@@ -30,6 +46,8 @@ function RichTextEditor({ initialContent = '', onChange, disabled = false }) {
                     onClick={() => editor.chain().focus().toggleBold().run()}
                     disabled={disabled}
                     aria-label="Bold"
+                    aria-pressed={activeState?.bold ?? false}
+                    className={activeState?.bold ? 'is-active' : ''}
                 >
                     Bold
                 </button>
@@ -39,6 +57,8 @@ function RichTextEditor({ initialContent = '', onChange, disabled = false }) {
                     onClick={() => editor.chain().focus().toggleItalic().run()}
                     disabled={disabled}
                     aria-label="Italic"
+                    aria-pressed={activeState?.italic ?? false}
+                    className={activeState?.italic ? 'is-active' : ''}
                 >
                     Italic
                 </button>
@@ -50,6 +70,8 @@ function RichTextEditor({ initialContent = '', onChange, disabled = false }) {
                     }
                     disabled={disabled}
                     aria-label="Heading"
+                    aria-pressed={activeState?.heading ?? false}
+                    className={activeState?.heading ? 'is-active' : ''}
                 >
                     Heading
                 </button>
@@ -61,6 +83,8 @@ function RichTextEditor({ initialContent = '', onChange, disabled = false }) {
                     }
                     disabled={disabled}
                     aria-label="Bullet List"
+                    aria-pressed={activeState?.bulletList ?? false}
+                    className={activeState?.bulletList ? 'is-active' : ''}
                 >
                     Bullet List
                 </button>

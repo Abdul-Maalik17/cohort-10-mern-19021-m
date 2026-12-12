@@ -418,6 +418,16 @@ input::placeholder {
   background: var(--color-bg);
 }
 
+.editor-toolbar button.is-active {
+  background: rgba(79, 70, 229, 0.12);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.editor-toolbar button.is-active:hover:not(:disabled) {
+  background: rgba(79, 70, 229, 0.18);
+}
+
 .tiptap {
   min-height: 250px;
   padding: 16px;
