@@ -22,6 +22,7 @@ function NoteEditor() {
     const [saveError, setSaveError] = useState('');
     const [reloadKey, setReloadKey] = useState(0);
     const [sessionExpired, setSessionExpired] = useState(false);
+    const [isDirty, setIsDirty] = useState(false);
 
     useEffect(() => {
         if (!isEdit) {
@@ -81,6 +82,38 @@ function NoteEditor() {
             logout();
         }
     }, [sessionExpired, logout]);
+
+    const handleContentChange = (html) => {
+        setContent(html);
+        setIsDirty(true);
+    };
+
+    const handleCancel = () => {
+        if (
+            isDirty &&
+            !window.confirm('Discard unsaved changes?')
+        ) {
+            return;
+        }
+
+        navigate('/');
+    };
+
+    useEffect(() => {
+        if (!isDirty) {
+            return;
+        }
+
+        const handleBeforeUnload = (e) => {
+            e.preventDefault();
+        };
+
+        window.addEventListener('beforeunload', handleBeforeUnload);
+
+        return () => {
+            window.removeEventListener('beforeunload', handleBeforeUnload);
+        };
+    }, [isDirty]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -180,6 +213,7 @@ function NoteEditor() {
                             onChange={(e) => {
                                 setTitle(e.target.value);
                                 setSaveError('');
+                                setIsDirty(true);
                             }}
                             placeholder="Enter note title"
                             maxLength={100}
@@ -189,7 +223,7 @@ function NoteEditor() {
 
                     <RichTextEditor
                         initialContent={initialContent}
-                        onChange={setContent}
+                        onChange={handleContentChange}
                         disabled={saving}
                     />
 
@@ -207,7 +241,7 @@ function NoteEditor() {
 
                         <button
                             type="button"
-                            onClick={() => navigate('/')}
+                            onClick={handleCancel}
                             disabled={saving}
                         >
                             Cancel
