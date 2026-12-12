@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { htmlToText } from '../utils/htmlToText';
 
 function NoteCard({ note, onDelete, deleting, disabled }) {
     const date = new Date(note.createdAt).toLocaleDateString(
@@ -19,7 +20,7 @@ function NoteCard({ note, onDelete, deleting, disabled }) {
             </h2>
 
             <p className="note-card-preview">
-                {note.content}
+                {htmlToText(note.content)}
             </p>
 
             <div className="note-card-footer">
