@@ -167,7 +167,7 @@ function NoteEditor() {
                     <h1>{isEdit ? 'Edit note' : 'New note'}</h1>
                 </header>
 
-                <form onSubmit={handleSubmit}>
+                <form className="editor-form" onSubmit={handleSubmit}>
                     <div className="form-group">
                         <label htmlFor="note-title">
                             Title
